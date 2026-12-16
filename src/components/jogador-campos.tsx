@@ -30,7 +30,7 @@ export function JogadorCampos({
   fotoAtual: string | null;
   foto: File | null;
   onFoto: (foto: File | null) => void;
-  /** So o administrador recebe o campo de telefone. */
+  /** Campo opcional de telefone / WhatsApp do jogador. */
   telefone?: string;
   onTelefone?: (telefone: string) => void;
 }) {
@@ -153,7 +153,7 @@ export function JogadorCampos({
             onChange={(e) => onTelefone(mascararTelefone(e.target.value))}
           />
           <p className="text-xs text-muted-foreground">
-            Celular com DDD. Só o administrador cadastra ou altera o número.
+            Celular com DDD para contato pelo WhatsApp.
           </p>
         </div>
       )}
