@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { CalendarDays, ChevronRight, Trophy } from "lucide-react";
