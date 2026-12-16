@@ -1,10 +1,15 @@
 /* eslint-disable prettier/prettier */
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, Trophy } from "lucide-react";
+import { CalendarDays, ChevronRight, Pencil, Plus, Trash2, Trophy } from "lucide-react";
+import { toast } from "sonner";
 
 import { PageHeader, RouteError, RouteNotFound } from "@/components/route-states";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatData } from "@/lib/racha";
@@ -17,6 +22,7 @@ type Confronto = {
   gols_cinza: number;
   resultado: "VITORIA_AMARELO" | "VITORIA_CINZA" | "EMPATE";
 };
+const confrontosQueryKey = ["confrontos"] as const;
 
 export const Route = createFileRoute("/partidas/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(partidasQuery),
@@ -44,22 +50,46 @@ export const Route = createFileRoute("/partidas/")({
 function Partidas() {
   const { data: partidas } = useSuspenseQuery(partidasQuery);
   const { isAdmin } = useAuth();
+  const queryClient = useQueryClient();
+  const [ano, setAno] = useState("todos");
+  const [inicio, setInicio] = useState("");
+  const [fim, setFim] = useState("");
+  const [excluir, setExcluir] = useState<Confronto | null>(null);
   const { data: confrontos = [], isLoading, isError } = useQuery({
-    queryKey: ["confrontos"],
+    queryKey: confrontosQueryKey,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("confrontos")
-        .select("id, data_partida, gols_amarelo, gols_cinza, resultado")
+        .select("id, data_partida, gols_amarelo, gols_cinza, resultado, created_at")
         .order("data_partida", { ascending: false })
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as Confronto[];
     },
   });
+  const remover = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("confrontos").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: confrontosQueryKey });
+      setExcluir(null);
+      toast.success("Confronto excluído. O ranking foi atualizado.");
+    },
+    onError: () => toast.error("Não foi possível excluir. Verifique sua permissão de administrador."),
+  });
+  const anos = useMemo(
+    () => [...new Set(confrontos.map((p) => p.data_partida.slice(0, 4)))].sort((a, b) => b.localeCompare(a)),
+    [confrontos],
+  );
+  const confrontosFiltrados = confrontos.filter(
+    (p) => (ano === "todos" || p.data_partida.startsWith(ano)) && (!inicio || p.data_partida >= inicio) && (!fim || p.data_partida <= fim),
+  );
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <PageHeader titulo="Histórico de Partidas" descricao="Partidas semanais e retrospecto dos confrontos entre Amarelo e Cinza." >
+      <PageHeader titulo="Histórico de Partidas" descricao="Partidas semanais e retrospecto dos confrontos entre Amarelo e Cinza.">
         {isAdmin && (
           <Button asChild>
             <Link to="/registrar-partida">Registrar partida</Link>
@@ -80,9 +110,30 @@ function Partidas() {
           </div>
           {isAdmin && (
             <Button asChild>
-              <Link to="/registrar-confronto">Registrar confronto</Link>
+              <Link to="/registrar-confronto">
+                <Plus className="mr-2 size-4" />
+                Registrar confronto
+              </Link>
             </Button>
           )}
+        </div>
+
+        <div className="mt-5 grid gap-3 rounded-xl border bg-background p-4 sm:grid-cols-3">
+          <div className="grid gap-1">
+            <Label htmlFor="ano-confronto">Ano</Label>
+            <select id="ano-confronto" className="h-10 rounded-md border bg-background px-3 text-sm" value={ano} onChange={(e) => setAno(e.target.value)}>
+              <option value="todos">Todos os anos</option>
+              {anos.map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="inicio-confronto">Data inicial</Label>
+            <Input id="inicio-confronto" type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="fim-confronto">Data final</Label>
+            <Input id="fim-confronto" type="date" value={fim} onChange={(e) => setFim(e.target.value)} />
+          </div>
         </div>
 
         {isLoading ? (
@@ -91,17 +142,31 @@ function Partidas() {
           <p className="mt-5 rounded-lg border p-5 text-center text-sm text-destructive">
             Não foi possível carregar o histórico de confrontos.
           </p>
-        ) : confrontos.length === 0 ? (
+        ) : confrontosFiltrados.length === 0 ? (
           <p className="mt-5 rounded-lg border p-6 text-center text-sm text-muted-foreground">
-            Nenhum confronto registrado ainda.
+            Nenhum confronto registrado neste período.
           </p>
         ) : (
           <ul className="mt-5 grid gap-3">
-            {confrontos.map((confronto) => (
+            {confrontosFiltrados.map((confronto) => (
               <li key={confronto.id} className="rounded-xl border p-4">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CalendarDays className="size-4" />
-                  {new Date(confronto.data_partida + "T12:00:00").toLocaleDateString("pt-BR")}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CalendarDays className="size-4" />
+                    {new Date(confronto.data_partida + "T12:00:00").toLocaleDateString("pt-BR")}
+                  </div>
+                  {isAdmin && (
+                    <div className="flex gap-1">
+                      <Button asChild variant="ghost" size="icon" aria-label="Editar confronto">
+                        <Link to="/registrar-confronto" search={{ id: confronto.id }}>
+                          <Pencil className="size-4" />
+                        </Link>
+                      </Button>
+                      <Button variant="ghost" size="icon" aria-label="Excluir confronto" onClick={() => setExcluir(confronto)}>
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
                 <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                   <div>
@@ -164,6 +229,23 @@ function Partidas() {
           </ul>
         )}
       </section>
+
+      <AlertDialog open={!!excluir} onOpenChange={(open) => !open && setExcluir(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir confronto?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O registro será removido e o ranking de vitórias no Dashboard será recalculado automaticamente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => excluir && remover.mutate(excluir.id)}>
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }
