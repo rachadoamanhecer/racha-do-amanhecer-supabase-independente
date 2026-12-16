@@ -130,6 +130,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/rankings': typeof RankingsRoute
+  '/confrontos/': typeof ConfrontosIndexRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/meu-cadastro': typeof AuthenticatedMeuCadastroRoute
   '/jogadores/$id': typeof JogadoresIdRoute
