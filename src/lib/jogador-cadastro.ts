@@ -40,7 +40,7 @@ export async function salvarJogador(opts: {
   ativo?: boolean;
   /** Liga o novo cadastro a conta de quem esta gravando (cadastro feito pelo proprio jogador). */
   vincularConta: boolean;
-  /** So o administrador: numero (so digitos), null para remover; ausente nao mexe no telefone. */
+  /** Telefone em digitos; a RLS permite ao administrador ou ao proprio jogador alterar. */
   telefone?: string | null;
 }): Promise<void> {
   const { data: sessao } = await supabase.auth.getUser();
