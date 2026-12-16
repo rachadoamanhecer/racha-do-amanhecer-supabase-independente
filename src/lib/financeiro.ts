@@ -1,5 +1,5 @@
 // Telefone e financeiro do jogador: dados privados, lidos e gravados com a sessao de quem entrou.
-// O banco decide: so o administrador grava; o jogador ve apenas o que e dele.
+// O banco decide: o jogador grava apenas o proprio WhatsApp; pagamentos so o administrador altera.
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
