@@ -1,0 +1,33 @@
+name: Validate application
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/historico-confrontos"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Lint changed feature files
+        run: >-
+          bunx eslint
+          src/routes/confrontos.index.tsx
+          src/routes/_authenticated/_admin/registrar-confronto.tsx
+          src/components/site-header.tsx
+      - name: Tests
+        run: bun run test
+      - name: Production build
+        run: bun run build

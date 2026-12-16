@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      confrontos: {
+        ComputedFields: never
+        Row: {
+          id: string
+          data_partida: string
+          gols_amarelo: number
+          gols_cinza: number
+          resultado: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          data_partida: string
+          gols_amarelo?: number
+          gols_cinza?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          data_partida?: string
+          gols_amarelo?: number
+          gols_cinza?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       estatisticas_partida: {
         Row: {
           assistencias: number
