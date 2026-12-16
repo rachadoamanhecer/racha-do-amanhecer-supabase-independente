@@ -42,6 +42,11 @@ export function SiteHeader() {
           <Link to="/confrontos" className={linkClass} activeProps={activeProps}>
             Amarelo x Cinza
           </Link>
+          {isAdmin && (
+            <Link to="/registrar-confronto" className={linkClass} activeProps={activeProps}>
+              Registrar Confronto
+            </Link>
+          )}
           <Link to="/rankings" className={linkClass} activeProps={activeProps}>
             Rankings
           </Link>
