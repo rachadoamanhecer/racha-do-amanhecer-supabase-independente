@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RankingsRouteImport } from './routes/rankings'
+import { Route as ConfrontosIndexRouteImport } from './routes/confrontos.index'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as AuthenticatedMeuCadastroRouteImport } from './routes/_authenticated/meu-cadastro'
 import { Route as JogadoresIndexRouteImport } from './routes/jogadores.index'
@@ -21,6 +22,7 @@ import { Route as PartidasIndexRouteImport } from './routes/partidas.index'
 import { Route as PartidasIdRouteImport } from './routes/partidas.$id'
 import { Route as AuthenticatedAdminAdminRouteImport } from './routes/_authenticated/_admin/admin'
 import { Route as AuthenticatedAdminRegistrarPartidaRouteImport } from './routes/_authenticated/_admin/registrar-partida'
+import { Route as AuthenticatedAdminRegistrarConfrontoRouteImport } from './routes/_authenticated/_admin/registrar-confronto'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,6 +41,11 @@ const AuthRoute = AuthRouteImport.update({
 const RankingsRoute = RankingsRouteImport.update({
   id: '/rankings',
   path: '/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfrontosIndexRoute = ConfrontosIndexRouteImport.update({
+  id: '/confrontos/',
+  path: '/confrontos/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -83,10 +90,17 @@ const AuthenticatedAdminRegistrarPartidaRoute =
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 
+const AuthenticatedAdminRegistrarConfrontoRoute = AuthenticatedAdminRegistrarConfrontoRouteImport.update({
+  id: '/registrar-confronto',
+  path: '/registrar-confronto',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/rankings': typeof RankingsRoute
+  '/confrontos/': typeof ConfrontosIndexRoute
   '/meu-cadastro': typeof AuthenticatedMeuCadastroRoute
   '/jogadores/$id': typeof JogadoresIdRoute
   '/partidas/$id': typeof PartidasIdRoute
@@ -94,11 +108,13 @@ export interface FileRoutesByFullPath {
   '/partidas/': typeof PartidasIndexRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
   '/registrar-partida': typeof AuthenticatedAdminRegistrarPartidaRoute
+  '/registrar-confronto': typeof AuthenticatedAdminRegistrarConfrontoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/rankings': typeof RankingsRoute
+  '/confrontos': typeof ConfrontosIndexRoute
   '/meu-cadastro': typeof AuthenticatedMeuCadastroRoute
   '/jogadores/$id': typeof JogadoresIdRoute
   '/partidas/$id': typeof PartidasIdRoute
@@ -121,6 +137,7 @@ export interface FileRoutesById {
   '/partidas/': typeof PartidasIndexRoute
   '/_authenticated/_admin/admin': typeof AuthenticatedAdminAdminRoute
   '/_authenticated/_admin/registrar-partida': typeof AuthenticatedAdminRegistrarPartidaRoute
+  '/_authenticated/_admin/registrar-confronto': typeof AuthenticatedAdminRegistrarConfrontoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,6 +145,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/rankings'
+    | '/confrontos/'
     | '/meu-cadastro'
     | '/jogadores/$id'
     | '/partidas/$id'
@@ -135,11 +153,13 @@ export interface FileRouteTypes {
     | '/partidas/'
     | '/admin'
     | '/registrar-partida'
+    | '/registrar-confronto'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/rankings'
+    | '/confrontos'
     | '/meu-cadastro'
     | '/jogadores/$id'
     | '/partidas/$id'
@@ -147,12 +167,14 @@ export interface FileRouteTypes {
     | '/partidas'
     | '/admin'
     | '/registrar-partida'
+    | '/registrar-confronto'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/rankings'
+    | '/confrontos/'
     | '/_authenticated/_admin'
     | '/_authenticated/meu-cadastro'
     | '/jogadores/$id'
@@ -161,6 +183,7 @@ export interface FileRouteTypes {
     | '/partidas/'
     | '/_authenticated/_admin/admin'
     | '/_authenticated/_admin/registrar-partida'
+    | '/_authenticated/_admin/registrar-confronto'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -168,6 +191,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   RankingsRoute: typeof RankingsRoute
+  ConfrontosIndexRoute: typeof ConfrontosIndexRoute
   JogadoresIdRoute: typeof JogadoresIdRoute
   PartidasIdRoute: typeof PartidasIdRoute
   JogadoresIndexRoute: typeof JogadoresIndexRoute
@@ -202,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/rankings'
       fullPath: '/rankings'
       preLoaderRoute: typeof RankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confrontos/': {
+      id: '/confrontos/'
+      path: '/confrontos'
+      fullPath: '/confrontos/'
+      preLoaderRoute: typeof ConfrontosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_admin': {
@@ -253,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdminRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/_admin/registrar-confronto': {
+      id: '/_authenticated/_admin/registrar-confronto'
+      path: '/registrar-confronto'
+      fullPath: '/registrar-confronto'
+      preLoaderRoute: typeof AuthenticatedAdminRegistrarConfrontoRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/_admin/registrar-partida': {
       id: '/_authenticated/_admin/registrar-partida'
       path: '/registrar-partida'
@@ -266,6 +304,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAdminRoute: typeof AuthenticatedAdminAdminRoute
   AuthenticatedAdminRegistrarPartidaRoute: typeof AuthenticatedAdminRegistrarPartidaRoute
+  AuthenticatedAdminRegistrarConfrontoRoute: typeof AuthenticatedAdminRegistrarConfrontoRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
@@ -273,6 +312,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminAdminRoute: AuthenticatedAdminAdminRoute,
     AuthenticatedAdminRegistrarPartidaRoute:
       AuthenticatedAdminRegistrarPartidaRoute,
+    AuthenticatedAdminRegistrarConfrontoRoute:
+      AuthenticatedAdminRegistrarConfrontoRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =
@@ -298,6 +339,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   RankingsRoute: RankingsRoute,
+  ConfrontosIndexRoute: ConfrontosIndexRoute,
   JogadoresIdRoute: JogadoresIdRoute,
   PartidasIdRoute: PartidasIdRoute,
   JogadoresIndexRoute: JogadoresIndexRoute,
