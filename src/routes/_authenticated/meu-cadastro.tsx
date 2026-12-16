@@ -1,15 +1,23 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { FinanceiroJogador } from "@/components/financeiro-jogador";
 import { JogadorCampos } from "@/components/jogador-campos";
 import { PageHeader, RouteError, RouteNotFound } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
-import { useSignOut } from "@/hooks/use-auth";
+import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { BUCKET_FOTOS, salvarJogador } from "@/lib/jogador-cadastro";
-import { validarCadastro, type CadastroDados, type CadastroValores } from "@/lib/racha";
+import {
+  formatTelefone,
+  parseTelefone,
+  validarCadastro,
+  type CadastroDados,
+  type CadastroValores,
+} from "@/lib/racha";
+import { contatoQuery } from "@/lib/financeiro";
 import { RACHA_KEY } from "@/lib/racha-queries";
 
 export const Route = createFileRoute("/_authenticated/meu-cadastro")({
@@ -57,6 +65,7 @@ function MeuCadastro() {
 function Formulario() {
   const { cadastro, fotoUrl } = Route.useLoaderData();
   const { email } = Route.useRouteContext();
+  const { userId } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
   const sair = useSignOut();
@@ -68,15 +77,22 @@ function Formulario() {
     pe_preferido: cadastro?.pe_preferido ?? "",
   });
   const [foto, setFoto] = useState<File | null>(null);
+  const [telefone, setTelefone] = useState("");
+  const contato = useQuery(contatoQuery(cadastro?.id ?? "", userId));
+
+  useEffect(() => {
+    if (contato.isSuccess) setTelefone(formatTelefone(contato.data ?? ""));
+  }, [contato.data, contato.isSuccess]);
 
   const salvar = useMutation({
-    mutationFn: (dados: CadastroDados) =>
+    mutationFn: ({ dados, whatsapp }: { dados: CadastroDados; whatsapp: string | null }) =>
       salvarJogador({
         id: cadastro?.id ?? null,
         dados,
         foto,
         fotoPathAtual: cadastro?.foto_path ?? null,
         vincularConta: true,
+        telefone: whatsapp,
       }),
     onSuccess: async () => {
       setFoto(null);
@@ -113,8 +129,16 @@ function Formulario() {
         onSubmit={(e) => {
           e.preventDefault();
           const r = validarCadastro(valores);
-          if ("erro" in r) toast.error(r.erro);
-          else salvar.mutate(r.dados);
+          if ("erro" in r) {
+            toast.error(r.erro);
+            return;
+          }
+          const contatoValidado = parseTelefone(telefone);
+          if ("erro" in contatoValidado) {
+            toast.error(contatoValidado.erro);
+            return;
+          }
+          salvar.mutate({ dados: r.dados, whatsapp: contatoValidado.telefone });
         }}
       >
         <JogadorCampos
@@ -123,6 +147,8 @@ function Formulario() {
           fotoAtual={fotoUrl}
           foto={foto}
           onFoto={setFoto}
+          telefone={telefone}
+          onTelefone={setTelefone}
         />
         <div className="flex flex-wrap justify-end gap-2">
           {cadastro && (
@@ -132,11 +158,13 @@ function Formulario() {
               </Link>
             </Button>
           )}
-          <Button type="submit" disabled={salvar.isPending}>
+          <Button type="submit" disabled={salvar.isPending || contato.isPending}>
             {salvar.isPending ? "Salvando..." : cadastro ? "Salvar alterações" : "Fazer meu cadastro"}
           </Button>
         </div>
       </form>
+
+      {cadastro && <FinanceiroJogador jogadorId={cadastro.id} />}
 
       <p className="mt-4 text-sm text-muted-foreground">
         Gols, assistências e demais números são lançados pelo administrador a cada partida.
