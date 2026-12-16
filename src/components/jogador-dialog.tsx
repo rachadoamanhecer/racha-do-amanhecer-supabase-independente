@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { JogadorCampos } from "@/components/jogador-campos";
@@ -15,6 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
 import { contatoQuery } from "@/lib/financeiro";
 import { salvarJogador } from "@/lib/jogador-cadastro";
 import {
@@ -42,7 +43,35 @@ export function JogadorDialog({
     posicao: jogador?.posicao ?? "",
     numero_camisa: jogador?.numero_camisa?.toString() ?? "",
     pe_preferido: jogador?.pe_preferido ?? "",
+    peso_kg: "",
+    altura_cm: "",
+    idade: "",
+    time_que_torce: "",
   });
+  const dadosPessoais = useQuery({
+    queryKey: ["racha", "cadastro-pessoal", jogador?.id],
+    enabled: jogador !== null,
+    queryFn: async () => {
+      if (!jogador) throw new Error("Jogador não informado.");
+      const { data, error } = await supabase
+        .from("jogadores")
+        .select("peso_kg, altura_cm, idade, time_que_torce")
+        .eq("id", jogador.id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+  useEffect(() => {
+    if (!dadosPessoais.data) return;
+    setValores((atuais) => ({
+      ...atuais,
+      peso_kg: dadosPessoais.data.peso_kg?.toString() ?? "",
+      altura_cm: dadosPessoais.data.altura_cm?.toString() ?? "",
+      idade: dadosPessoais.data.idade?.toString() ?? "",
+      time_que_torce: dadosPessoais.data.time_que_torce ?? "",
+    }));
+  }, [dadosPessoais.data]);
   const [foto, setFoto] = useState<File | null>(null);
   const [ativo, setAtivo] = useState(jogador?.ativo ?? true);
 
@@ -111,7 +140,7 @@ export function JogadorDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={salvar.isPending || carregandoTelefone}>
+            <Button type="submit" disabled={salvar.isPending || carregandoTelefone || dadosPessoais.isPending}>
               {salvar.isPending ? "Salvando..." : "Salvar"}
             </Button>
           </DialogFooter>
