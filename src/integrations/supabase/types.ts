@@ -15,6 +15,7 @@ export type Database = {
   public: {
     Tables: {
       confrontos: {
+        ComputedFields: never
         Row: {
           id: string
           data_partida: string
