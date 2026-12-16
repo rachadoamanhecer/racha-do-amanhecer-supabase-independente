@@ -22,6 +22,10 @@ function jogador(p: Partial<JogadorTotais> & { nome: string }): JogadorTotais {
     apelido: null,
     numero_camisa: null,
     pe_preferido: null,
+    peso_kg: null,
+    altura_cm: null,
+    idade: null,
+    time_que_torce: null,
     foto_path: null,
     foto_url: null,
     partidas: 1,
@@ -107,7 +111,7 @@ describe("lancamento de numeros", () => {
 });
 
 describe("cadastro do jogador", () => {
-  const base = { nome: "João Silva", apelido: "", posicao: "Atacante", numero_camisa: "", pe_preferido: "" };
+  const base = { nome: "João Silva", apelido: "", posicao: "Atacante", numero_camisa: "", pe_preferido: "", peso_kg: "", altura_cm: "", idade: "", time_que_torce: "" };
 
   it("exige nome e posicao", () => {
     expect(validarCadastro({ ...base, nome: "  " })).toHaveProperty("erro");
@@ -118,9 +122,16 @@ describe("cadastro do jogador", () => {
     expect(validarCadastro({ ...base, numero_camisa: "100" })).toHaveProperty("erro");
     expect(validarCadastro({ ...base, numero_camisa: "-1" })).toHaveProperty("erro");
     expect(validarCadastro({ ...base, numero_camisa: "10" })).toEqual({
-      dados: { nome: "João Silva", apelido: null, posicao: "Atacante", numero_camisa: 10, pe_preferido: null },
+      dados: { nome: "João Silva", apelido: null, posicao: "Atacante", numero_camisa: 10, pe_preferido: null, peso_kg: null, altura_cm: null, idade: null, time_que_torce: null },
     });
     expect(validarCadastro(base)).toHaveProperty("dados.numero_camisa", null);
+  });
+
+  it("salva peso, altura, idade e time como campos opcionais", () => {
+    expect(validarCadastro({ ...base, peso_kg: "78,5", altura_cm: "175", idade: "30", time_que_torce: "Ceará" })).toMatchObject({ dados: { peso_kg: 78.5, altura_cm: 175, idade: 30, time_que_torce: "Ceará" } });
+    expect(validarCadastro({ ...base, peso_kg: "0" })).toHaveProperty("erro");
+    expect(validarCadastro({ ...base, altura_cm: "301" })).toHaveProperty("erro");
+    expect(validarCadastro({ ...base, idade: "121" })).toHaveProperty("erro");
   });
 });
 
