@@ -123,6 +123,10 @@ export type Database = {
           nome: string
           numero_camisa: number | null
           pe_preferido: string | null
+          peso_kg: number | null
+          altura_cm: number | null
+          idade: number | null
+          time_que_torce: string | null
           posicao: string
           user_id: string | null
         }
@@ -137,6 +141,10 @@ export type Database = {
           nome: string
           numero_camisa?: number | null
           pe_preferido?: string | null
+          peso_kg?: number | null
+          altura_cm?: number | null
+          idade?: number | null
+          time_que_torce?: string | null
           posicao: string
           user_id?: string | null
         }
@@ -150,6 +158,10 @@ export type Database = {
           nome?: string
           numero_camisa?: number | null
           pe_preferido?: string | null
+          peso_kg?: number | null
+          altura_cm?: number | null
+          idade?: number | null
+          time_que_torce?: string | null
           posicao?: string
           user_id?: string | null
         }
