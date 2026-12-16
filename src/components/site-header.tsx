@@ -39,6 +39,9 @@ export function SiteHeader() {
           <Link to="/partidas" className={linkClass} activeProps={activeProps}>
             Histórico de Partidas
           </Link>
+          <Link to="/confrontos" className={linkClass} activeProps={activeProps}>
+            Amarelo x Cinza
+          </Link>
           <Link to="/rankings" className={linkClass} activeProps={activeProps}>
             Rankings
           </Link>
