@@ -32,22 +32,9 @@ export function SiteHeader() {
           <Link to="/jogadores" className={linkClass} activeProps={activeProps}>
             Jogadores
           </Link>
-          {isAdmin && (
-            <Link to="/registrar-partida" className={linkClass} activeProps={activeProps}>
-              Registrar Partida
-            </Link>
-          )}
           <Link to="/partidas" className={linkClass} activeProps={activeProps}>
             Histórico de Partidas
           </Link>
-          <Link to="/confrontos" className={linkClass} activeProps={activeProps}>
-            Amarelo x Cinza
-          </Link>
-          {isAdmin && (
-            <Link to="/registrar-confronto" className={linkClass} activeProps={activeProps}>
-              Registrar Confronto
-            </Link>
-          )}
           <Link to="/rankings" className={linkClass} activeProps={activeProps}>
             Rankings
           </Link>
