@@ -140,6 +140,25 @@ export function JogadorCampos({
         </div>
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor="jogador-peso">Peso (kg) — opcional</Label>
+          <Input id="jogador-peso" type="text" inputMode="decimal" placeholder="Ex.: 78,5" value={valores.peso_kg} onChange={(e) => set("peso_kg", e.target.value)} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="jogador-altura">Altura (cm) — opcional</Label>
+          <Input id="jogador-altura" type="text" inputMode="decimal" placeholder="Ex.: 175" value={valores.altura_cm} onChange={(e) => set("altura_cm", e.target.value)} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="jogador-idade">Idade (anos) — opcional</Label>
+          <Input id="jogador-idade" type="number" inputMode="numeric" min="1" max="120" step="1" placeholder="Ex.: 30" value={valores.idade} onChange={(e) => set("idade", e.target.value)} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="jogador-time">Time que torce (opcional)</Label>
+          <Input id="jogador-time" value={valores.time_que_torce} maxLength={80} placeholder="Ex.: Ceará, Fortaleza..." onChange={(e) => set("time_que_torce", e.target.value)} />
+        </div>
+      </div>
+
       {onTelefone && (
         <div className="grid gap-1.5">
           <Label htmlFor="jogador-telefone">Telefone / WhatsApp (opcional)</Label>

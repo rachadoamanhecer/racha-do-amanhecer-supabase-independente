@@ -87,6 +87,10 @@ export interface CadastroValores {
   posicao: string;
   numero_camisa: string;
   pe_preferido: string;
+  peso_kg: string;
+  altura_cm: string;
+  idade: string;
+  time_que_torce: string;
 }
 
 export interface CadastroDados {
@@ -95,9 +99,13 @@ export interface CadastroDados {
   posicao: string;
   numero_camisa: number | null;
   pe_preferido: string | null;
+  peso_kg: number | null;
+  altura_cm: number | null;
+  idade: number | null;
+  time_que_torce: string | null;
 }
 
-/** Nome e posicao sao obrigatorios; camisa de 0 a 99; o resto e opcional. */
+/** Nome e posicao sao obrigatorios; os campos fisicos e time sao opcionais. */
 export function validarCadastro(v: CadastroValores): { dados: CadastroDados } | { erro: string } {
   const nome = v.nome.trim();
   if (nome.length < 1 || nome.length > 120) return { erro: "Informe o nome completo." };
@@ -108,6 +116,20 @@ export function validarCadastro(v: CadastroValores): { dados: CadastroDados } | 
   if (camisa !== "" && !/^\d{1,2}$/.test(camisa)) {
     return { erro: "O número da camisa deve ser de 0 a 99." };
   }
+  const pesoTexto = v.peso_kg.trim().replace(",", ".");
+  if (pesoTexto !== "" && (!/^\d{1,3}(\.\d{1,2})?$/.test(pesoTexto) || Number(pesoTexto) < 1 || Number(pesoTexto) > 500)) {
+    return { erro: "Informe um peso entre 1 e 500 kg." };
+  }
+  const alturaTexto = v.altura_cm.trim().replace(",", ".");
+  if (alturaTexto !== "" && (!/^\d{1,3}(\.\d)?$/.test(alturaTexto) || Number(alturaTexto) < 50 || Number(alturaTexto) > 300)) {
+    return { erro: "Informe uma altura entre 50 e 300 cm." };
+  }
+  const idadeTexto = v.idade.trim();
+  if (idadeTexto !== "" && (!/^\d{1,3}$/.test(idadeTexto) || Number(idadeTexto) < 1 || Number(idadeTexto) > 120)) {
+    return { erro: "Informe uma idade entre 1 e 120 anos." };
+  }
+  const time = v.time_que_torce.trim();
+  if (time.length > 80) return { erro: "O time que torce deve ter até 80 caracteres." };
   return {
     dados: {
       nome,
@@ -115,6 +137,10 @@ export function validarCadastro(v: CadastroValores): { dados: CadastroDados } | 
       posicao: v.posicao,
       numero_camisa: camisa === "" ? null : Number(camisa),
       pe_preferido: (PES as readonly string[]).includes(v.pe_preferido) ? v.pe_preferido : null,
+      peso_kg: pesoTexto === "" ? null : Number(pesoTexto),
+      altura_cm: alturaTexto === "" ? null : Number(alturaTexto),
+      idade: idadeTexto === "" ? null : Number(idadeTexto),
+      time_que_torce: time === "" ? null : time,
     },
   };
 }

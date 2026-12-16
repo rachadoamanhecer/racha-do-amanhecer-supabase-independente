@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/meu-cadastro")({
   loader: async ({ context }) => {
     const { data, error } = await supabase
       .from("jogadores")
-      .select("id, nome, apelido, posicao, numero_camisa, pe_preferido, foto_path, ativo")
+      .select("id, nome, apelido, posicao, numero_camisa, pe_preferido, peso_kg, altura_cm, idade, time_que_torce, foto_path, ativo")
       .eq("user_id", context.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -75,6 +75,10 @@ function Formulario() {
     posicao: cadastro?.posicao ?? "",
     numero_camisa: cadastro?.numero_camisa?.toString() ?? "",
     pe_preferido: cadastro?.pe_preferido ?? "",
+    peso_kg: cadastro?.peso_kg?.toString() ?? "",
+    altura_cm: cadastro?.altura_cm?.toString() ?? "",
+    idade: cadastro?.idade?.toString() ?? "",
+    time_que_torce: cadastro?.time_que_torce ?? "",
   });
   const [foto, setFoto] = useState<File | null>(null);
   const [telefone, setTelefone] = useState("");
