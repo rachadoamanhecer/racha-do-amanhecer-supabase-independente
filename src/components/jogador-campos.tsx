@@ -143,11 +143,11 @@ export function JogadorCampos({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="jogador-peso">Peso (kg) — opcional</Label>
-          <Input id="jogador-peso" type="number" inputMode="decimal" min="1" max="500" step="0.01" placeholder="Ex.: 78,5" value={valores.peso_kg} onChange={(e) => set("peso_kg", e.target.value)} />
+          <Input id="jogador-peso" type="text" inputMode="decimal" placeholder="Ex.: 78,5" value={valores.peso_kg} onChange={(e) => set("peso_kg", e.target.value)} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="jogador-altura">Altura (cm) — opcional</Label>
-          <Input id="jogador-altura" type="number" inputMode="decimal" min="50" max="300" step="0.1" placeholder="Ex.: 175" value={valores.altura_cm} onChange={(e) => set("altura_cm", e.target.value)} />
+          <Input id="jogador-altura" type="text" inputMode="decimal" placeholder="Ex.: 175" value={valores.altura_cm} onChange={(e) => set("altura_cm", e.target.value)} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="jogador-idade">Idade (anos) — opcional</Label>
