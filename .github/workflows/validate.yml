@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feature/historico-confrontos"]
+    branches: [main, "feature/historico-confrontos", "feature/dashboard-ranking-confrontos"]
 
 permissions:
   contents: read
@@ -26,6 +26,8 @@ jobs:
           bunx eslint
           src/routes/confrontos.index.tsx
           src/routes/_authenticated/_admin/registrar-confronto.tsx
+          src/routes/index.tsx
+          src/routes/partidas.index.tsx
           src/components/site-header.tsx
       - name: Tests
         run: bun run test
