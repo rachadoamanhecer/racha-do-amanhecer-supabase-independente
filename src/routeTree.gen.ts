@@ -122,6 +122,7 @@ export interface FileRoutesByTo {
   '/partidas': typeof PartidasIndexRoute
   '/admin': typeof AuthenticatedAdminAdminRoute
   '/registrar-partida': typeof AuthenticatedAdminRegistrarPartidaRoute
+  '/registrar-confronto': typeof AuthenticatedAdminRegistrarConfrontoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
