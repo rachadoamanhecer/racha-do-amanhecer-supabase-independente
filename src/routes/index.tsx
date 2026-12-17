@@ -109,7 +109,7 @@ function Dashboard() {
             <div>
               <div className="flex items-center gap-2">
                 <Trophy className="size-5 text-primary" />
-                <h2 className="text-2xl font-bold uppercase">Ranking de vitórias — Amarelo x Cinza</h2>
+                <h2 className="text-2xl font-bold uppercase">Ranking de vitórias — Time Amarelo x Time Cinza</h2>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 Retrospecto acumulado de todas as partidas registradas.
