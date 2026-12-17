@@ -49,10 +49,17 @@ export const financeiroQuery = (jogadorId: string, userId: string | null) =>
   });
 
 /** Confirma ou desfaz o pagamento de uma parcela (so o administrador consegue). */
-export async function definirParcela(id: string, pago: boolean): Promise<void> {
+export async function definirParcela(
+  id: string,
+  pago: boolean,
+  dataPagamento: string | null,
+): Promise<void> {
   const { data, error } = await supabase
     .from("pagamentos")
-    .update({ status_pagamento: pago ? "pago" : "pendente" })
+    .update({
+      status_pagamento: pago ? "pago" : "pendente",
+      data_pagamento: pago && dataPagamento ? `${dataPagamento}T12:00:00-03:00` : null,
+    })
     .eq("id", id)
     .select("id");
   if (error) throw error;
