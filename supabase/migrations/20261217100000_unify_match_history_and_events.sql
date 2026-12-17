@@ -12,21 +12,28 @@ select c.data_partida, 'Confronto histórico migrado', c.gols_amarelo, c.gols_ci
 from public.confrontos c
 where c.partida_id is null;
 
-with pendentes as (
-  select c.id as confronto_id, p.id as partida_id,
-         row_number() over (partition by c.id order by p.created_at desc, p.id) as rn
-  from public.confrontos c
-  join public.partidas p
-    on p.data_partida = c.data_partida
-   and p.gols_amarelo = c.gols_amarelo
-   and p.gols_cinza = c.gols_cinza
-   and p.descricao = 'Confronto histórico migrado'
-  where c.partida_id is null
+with confrontos_ordenados as (
+  select c.id, c.data_partida, c.gols_amarelo, c.gols_cinza,
+         row_number() over (
+           partition by c.data_partida, c.gols_amarelo, c.gols_cinza order by c.id
+         ) as rn
+  from public.confrontos c where c.partida_id is null
+), partidas_ordenadas as (
+  select p.id, p.data_partida, p.gols_amarelo, p.gols_cinza,
+         row_number() over (
+           partition by p.data_partida, p.gols_amarelo, p.gols_cinza order by p.created_at, p.id
+         ) as rn
+  from public.partidas p where p.descricao = 'Confronto histórico migrado'
 )
 update public.confrontos c
-set partida_id = x.partida_id
-from pendentes x
-where x.confronto_id = c.id and x.rn = 1;
+set partida_id = p.id
+from confrontos_ordenados co
+join partidas_ordenadas p
+  on p.data_partida = co.data_partida
+ and p.gols_amarelo = co.gols_amarelo
+ and p.gols_cinza = co.gols_cinza
+ and p.rn = co.rn
+where c.id = co.id;
 
 create table if not exists public.partida_eventos (
   id uuid primary key default gen_random_uuid(),
