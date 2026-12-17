@@ -253,11 +253,43 @@ export type Database = {
           },
         ]
       }
+      partida_eventos: {
+        Row: {
+          id: string
+          partida_id: string
+          tipo: string
+          jogador_id: string
+          assistente_id: string | null
+          tipo_cartao: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          partida_id: string
+          tipo: string
+          jogador_id: string
+          assistente_id?: string | null
+          tipo_cartao?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          partida_id?: string
+          tipo?: string
+          jogador_id?: string
+          assistente_id?: string | null
+          tipo_cartao?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       partidas: {
         Row: {
           created_at: string
           data_partida: string
           descricao: string | null
+          gols_amarelo: number
+          gols_cinza: number
           id: string
         }
         ComputedFields: never
@@ -265,12 +297,16 @@ export type Database = {
           created_at?: string
           data_partida: string
           descricao?: string | null
+          gols_amarelo?: number
+          gols_cinza?: number
           id?: string
         }
         Update: {
           created_at?: string
           data_partida?: string
           descricao?: string | null
+          gols_amarelo?: number
+          gols_cinza?: number
           id?: string
         }
         Relationships: []
@@ -327,6 +363,8 @@ export type Database = {
           gols: number | null
           id: string | null
           jogadores: number | null
+          gols_amarelo: number | null
+          gols_cinza: number | null
         }
         ComputedFields: never
         Relationships: []
@@ -368,6 +406,18 @@ export type Database = {
         Returns: boolean
       }
       registrar_acesso: { Args: Record<PropertyKey, never>; Returns: boolean }
+      salvar_partida_completa: {
+        Args: {
+          _partida_id: string | null
+          _data_partida: string
+          _descricao: string | null
+          _estatisticas: Json
+          _gols_amarelo: number
+          _gols_cinza: number
+          _eventos: Json
+        }
+        Returns: string
+      }
       salvar_partida: {
         Args: {
           _data_partida: string
