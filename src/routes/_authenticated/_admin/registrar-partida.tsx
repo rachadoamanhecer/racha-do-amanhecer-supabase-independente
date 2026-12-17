@@ -128,6 +128,8 @@ function Formulario({
   const [descricao, setDescricao] = useState(partida?.descricao ?? "");
   const [golsAmarelo, setGolsAmarelo] = useState(String(partida?.gols_amarelo ?? 0));
   const [golsCinza, setGolsCinza] = useState(String(partida?.gols_cinza ?? 0));
+  const resultadoInicial = Number(partida?.gols_amarelo ?? 0) > Number(partida?.gols_cinza ?? 0) ? "amarelo" : Number(partida?.gols_cinza ?? 0) > Number(partida?.gols_amarelo ?? 0) ? "cinza" : "empate";
+  const [vencedor, setVencedor] = useState<"amarelo" | "cinza" | "empate">(resultadoInicial);
   const [eventos, setEventos] = useState<PartidaEvento[]>(() => partida?.eventos ?? []);
   const [erros, setErros] = useState<Set<string>>(new Set());
   const [linhas, setLinhas] = useState<Record<string, Linha>>(() => {
@@ -231,6 +233,11 @@ function Formulario({
     }
     if (!/^\d{1,4}$/.test(golsAmarelo) || !/^\d{1,4}$/.test(golsCinza)) {
       toast.error("Informe um placar válido para Amarelo e Cinza.");
+      return;
+    }
+    const resultadoPlacar = Number(golsAmarelo) > Number(golsCinza) ? "amarelo" : Number(golsCinza) > Number(golsAmarelo) ? "cinza" : "empate";
+    if (vencedor !== resultadoPlacar) {
+      toast.error("O vencedor selecionado precisa corresponder ao placar informado.");
       return;
     }
     if (participantes.length === 0) {
@@ -339,16 +346,28 @@ function Formulario({
 
         <section className="mt-5 rounded-xl border bg-card p-4 shadow-card">
           <h2 className="mb-3 text-lg font-bold uppercase">Placar do confronto</h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
             <label className="grid gap-1.5 rounded-lg border-2 border-[#FFC928] bg-[#FFC928]/10 p-3 text-sm font-semibold">
-              <span className="text-black">AMARELO</span>
-              <Input type="number" min="0" max="9999" value={golsAmarelo} onChange={(e) => setGolsAmarelo(e.target.value)} className="h-14 bg-background text-center text-3xl font-bold" />
+              <span className="text-black">TIME AMARELO</span>
+              <Input type="number" min="0" max="9999" value={golsAmarelo} onChange={(e) => { setGolsAmarelo(e.target.value); setVencedor(Number(e.target.value) > Number(golsCinza) ? "amarelo" : Number(e.target.value) < Number(golsCinza) ? "cinza" : "empate"); }} className="h-14 bg-background text-center text-3xl font-bold" />
             </label>
+            <span className="pb-5 text-center text-sm font-bold text-muted-foreground">X</span>
             <label className="grid gap-1.5 rounded-lg border-2 border-[#A6A6A6] bg-[#A6A6A6]/10 p-3 text-sm font-semibold">
-              <span>CINZA</span>
-              <Input type="number" min="0" max="9999" value={golsCinza} onChange={(e) => setGolsCinza(e.target.value)} className="h-14 bg-background text-center text-3xl font-bold" />
+              <span>TIME CINZA</span>
+              <Input type="number" min="0" max="9999" value={golsCinza} onChange={(e) => { setGolsCinza(e.target.value); setVencedor(Number(golsAmarelo) > Number(e.target.value) ? "amarelo" : Number(golsAmarelo) < Number(e.target.value) ? "cinza" : "empate"); }} className="h-14 bg-background text-center text-3xl font-bold" />
             </label>
           </div>
+          <fieldset className="mt-5">
+            <legend className="mb-2 text-sm font-semibold">Resultado / time vencedor</legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {([{ value: "amarelo", label: "Vitória do Amarelo" }, { value: "cinza", label: "Vitória do Cinza" }, { value: "empate", label: "Empate" }] as const).map((opcao) => (
+                <label key={opcao.value} className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm font-medium ${vencedor === opcao.value ? "border-primary bg-primary/10" : ""}`}>
+                  <input type="radio" name="vencedor" value={opcao.value} checked={vencedor === opcao.value} onChange={() => setVencedor(opcao.value)} />
+                  {opcao.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </section>
 
         <section className="mt-5 grid gap-4 rounded-xl border bg-card p-4 shadow-card">
