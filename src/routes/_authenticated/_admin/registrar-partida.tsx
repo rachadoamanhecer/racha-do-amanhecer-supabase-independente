@@ -150,7 +150,8 @@ function Formulario({
   });
 
   const linhaDe = (id: string): Linha => linhas[id] ?? { participou: false, valores: { ...VAZIA } };
-  const participantes = jogadores.filter((j) => linhaDe(j.id).participou);
+  const ausentes = new Set(eventos.filter((e) => e.tipo === "ausencia").map((e) => e.jogador_id));
+  const participantes = jogadores.filter((j) => linhaDe(j.id).participou && !ausentes.has(j.id));
 
   function alterar(id: string, mudanca: Partial<Linha>) {
     setLinhas((atual) => ({ ...atual, [id]: { ...linhaDe(id), ...mudanca } }));
