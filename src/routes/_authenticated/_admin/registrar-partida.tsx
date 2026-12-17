@@ -190,7 +190,7 @@ function Formulario({
         _partida_id: partida?.id ?? null,
         _data_partida: data,
         _descricao: descricao || null,
-        _estatisticas: estatisticas.map((e) => ({ ...e, gols: 0, assistencias: 0 })),
+        _estatisticas: estatisticas.map((e) => ({ ...e })),
         _gols_amarelo: Number(golsAmarelo),
         _gols_cinza: Number(golsCinza),
         _eventos: eventos.filter((e) => e.jogador_id).map((e) => ({
@@ -258,8 +258,8 @@ function Formulario({
       };
       return {
         jogador_id: j.id,
-        gols: 0,
-        assistencias: 0,
+        gols: ler("gols"),
+        assistencias: ler("assistencias"),
         faltas: ler("faltas"),
         km_percorridos: ler("km_percorridos"),
         gols_sofridos: ler("gols_sofridos"),
