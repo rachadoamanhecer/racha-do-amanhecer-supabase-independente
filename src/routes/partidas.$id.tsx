@@ -64,6 +64,41 @@ function Partida() {
         </div>
       </PageHeader>
 
+      <section className="mb-6 rounded-xl border bg-card p-4 shadow-card">
+        <h2 className="mb-3 text-lg font-bold uppercase">Placar Amarelo x Cinza</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-lg border-2 border-[#FFC928] bg-[#FFC928]/10 p-3 text-center">
+            <span className="text-sm font-bold text-foreground">AMARELO</span>
+            <p className="text-4xl font-bold tabular-nums">{partida.gols_amarelo}</p>
+          </div>
+          <div className="rounded-lg border-2 border-[#A6A6A6] bg-[#A6A6A6]/10 p-3 text-center">
+            <span className="text-sm font-bold">CINZA</span>
+            <p className="text-4xl font-bold tabular-nums">{partida.gols_cinza}</p>
+          </div>
+        </div>
+      </section>
+
+      {partida.eventos.length > 0 && (
+        <section className="mb-6 grid gap-4 rounded-xl border bg-card p-4 shadow-card md:grid-cols-3">
+          <div>
+            <h2 className="mb-2 font-bold">Gols e assistências</h2>
+            {partida.eventos.filter((e) => e.tipo === "gol").map((e) => (
+              <p key={e.id} className="py-1 text-sm">
+                ⚽ {e.jogador_nome}{e.assistente_nome ? <span className="text-muted-foreground"> — assistência: {e.assistente_nome}</span> : null}
+              </p>
+            ))}
+          </div>
+          <div>
+            <h2 className="mb-2 font-bold">Ausências</h2>
+            {partida.eventos.filter((e) => e.tipo === "ausencia").map((e) => <p key={e.id} className="py-1 text-sm">{e.jogador_nome}</p>)}
+          </div>
+          <div>
+            <h2 className="mb-2 font-bold">Cartões</h2>
+            {partida.eventos.filter((e) => e.tipo === "cartao").map((e) => <p key={e.id} className="py-1 text-sm">{e.jogador_nome} — {e.tipo_cartao === "vermelho" ? "🔴 Vermelho" : "🟨 Amarelo"}</p>)}
+          </div>
+        </section>
+      )}
+
       {partida.lancamentos.length === 0 ? (
         <p className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
           Nenhum jogador lançado nesta partida.
