@@ -14,35 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      confrontos: {
-        ComputedFields: never
-        Row: {
-          id: string
-          data_partida: string
-          gols_amarelo: number
-          gols_cinza: number
-          resultado: string
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          data_partida: string
-          gols_amarelo?: number
-          gols_cinza?: number
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          data_partida?: string
-          gols_amarelo?: number
-          gols_cinza?: number
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       estatisticas_partida: {
         Row: {
           assistencias: number
@@ -123,10 +94,6 @@ export type Database = {
           nome: string
           numero_camisa: number | null
           pe_preferido: string | null
-          peso_kg: number | null
-          altura_cm: number | null
-          idade: number | null
-          time_que_torce: string | null
           posicao: string
           user_id: string | null
         }
@@ -141,10 +108,6 @@ export type Database = {
           nome: string
           numero_camisa?: number | null
           pe_preferido?: string | null
-          peso_kg?: number | null
-          altura_cm?: number | null
-          idade?: number | null
-          time_que_torce?: string | null
           posicao: string
           user_id?: string | null
         }
@@ -158,10 +121,6 @@ export type Database = {
           nome?: string
           numero_camisa?: number | null
           pe_preferido?: string | null
-          peso_kg?: number | null
-          altura_cm?: number | null
-          idade?: number | null
-          time_que_torce?: string | null
           posicao?: string
           user_id?: string | null
         }
@@ -253,43 +212,11 @@ export type Database = {
           },
         ]
       }
-      partida_eventos: {
-        Row: {
-          id: string
-          partida_id: string
-          tipo: string
-          jogador_id: string
-          assistente_id: string | null
-          tipo_cartao: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          partida_id: string
-          tipo: string
-          jogador_id: string
-          assistente_id?: string | null
-          tipo_cartao?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          partida_id?: string
-          tipo?: string
-          jogador_id?: string
-          assistente_id?: string | null
-          tipo_cartao?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
       partidas: {
         Row: {
           created_at: string
           data_partida: string
           descricao: string | null
-          gols_amarelo: number
-          gols_cinza: number
           id: string
         }
         ComputedFields: never
@@ -297,16 +224,12 @@ export type Database = {
           created_at?: string
           data_partida: string
           descricao?: string | null
-          gols_amarelo?: number
-          gols_cinza?: number
           id?: string
         }
         Update: {
           created_at?: string
           data_partida?: string
           descricao?: string | null
-          gols_amarelo?: number
-          gols_cinza?: number
           id?: string
         }
         Relationships: []
@@ -363,23 +286,8 @@ export type Database = {
           gols: number | null
           id: string | null
           jogadores: number | null
-          gols_amarelo: number | null
-          gols_cinza: number | null
         }
         ComputedFields: never
-        Relationships: []
-      }
-      ranking_eventos_jogadores: {
-        Row: {
-          jogador_id: string | null
-          nome: string | null
-          gols_eventos: number | null
-          assistencias_eventos: number | null
-          ausencias: number | null
-          cartoes: number | null
-          cartoes_amarelos: number | null
-          cartoes_vermelhos: number | null
-        }
         Relationships: []
       }
       totais_jogadores: {
@@ -419,18 +327,6 @@ export type Database = {
         Returns: boolean
       }
       registrar_acesso: { Args: Record<PropertyKey, never>; Returns: boolean }
-      salvar_partida_completa: {
-        Args: {
-          _partida_id: string | null
-          _data_partida: string
-          _descricao: string | null
-          _estatisticas: Json
-          _gols_amarelo: number
-          _gols_cinza: number
-          _eventos: Json
-        }
-        Returns: string
-      }
       salvar_partida: {
         Args: {
           _data_partida: string
