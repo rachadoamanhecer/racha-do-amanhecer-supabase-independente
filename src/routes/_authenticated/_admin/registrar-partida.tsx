@@ -27,6 +27,7 @@ import {
   parseKm,
   type Lancamento,
   type PartidaDetalhe,
+  type PartidaEvento,
 } from "@/lib/racha";
 import { RACHA_KEY, partidaQuery, resumoQuery } from "@/lib/racha-queries";
 
@@ -65,8 +66,6 @@ export const Route = createFileRoute("/_authenticated/_admin/registrar-partida")
 type Campo = "gols" | "assistencias" | "faltas" | "km_percorridos" | "gols_sofridos" | "defesas_dificeis";
 
 const CAMPOS_LINHA: { campo: Campo; rotulo: string }[] = [
-  { campo: "gols", rotulo: "Gols" },
-  { campo: "assistencias", rotulo: "Assistências" },
   { campo: "faltas", rotulo: "Faltas" },
   { campo: "km_percorridos", rotulo: "Km" },
 ];
@@ -124,6 +123,9 @@ function Formulario({
   const queryClient = useQueryClient();
   const [data, setData] = useState(partida?.data_partida ?? hoje);
   const [descricao, setDescricao] = useState(partida?.descricao ?? "");
+  const [golsAmarelo, setGolsAmarelo] = useState(String(partida?.gols_amarelo ?? 0));
+  const [golsCinza, setGolsCinza] = useState(String(partida?.gols_cinza ?? 0));
+  const [eventos, setEventos] = useState<PartidaEvento[]>(() => partida?.eventos ?? []);
   const [erros, setErros] = useState<Set<string>>(new Set());
   const [linhas, setLinhas] = useState<Record<string, Linha>>(() => {
     const inicial: Record<string, Linha> = {};
@@ -151,6 +153,23 @@ function Formulario({
     setLinhas((atual) => ({ ...atual, [id]: { ...linhaDe(id), ...mudanca } }));
   }
 
+  function adicionarEvento(tipo: PartidaEvento["tipo"]) {
+    setEventos((atuais) => [...atuais, {
+      tipo,
+      jogador_id: "",
+      assistente_id: null,
+      tipo_cartao: tipo === "cartao" ? "amarelo" : null,
+    }]);
+  }
+
+  function alterarEvento(index: number, mudanca: Partial<PartidaEvento>) {
+    setEventos((atuais) => atuais.map((evento, i) => i === index ? { ...evento, ...mudanca } : evento));
+  }
+
+  function removerEvento(index: number) {
+    setEventos((atuais) => atuais.filter((_, i) => i !== index));
+  }
+
   function marcarTodos(participou: boolean) {
     setLinhas((atual) => {
       const novo: Record<string, Linha> = {};
@@ -163,12 +182,19 @@ function Formulario({
 
   const salvar = useMutation({
     mutationFn: async (estatisticas: Lancamento[]) => {
-      const { data: id, error } = await supabase.rpc("salvar_partida", {
-        // Sem id o banco cria uma partida nova; os tipos gerados nao marcam o parametro como opcional.
-        _partida_id: (partida?.id ?? null) as unknown as string,
+      const { data: id, error } = await supabase.rpc("salvar_partida_completa", {
+        _partida_id: partida?.id ?? null,
         _data_partida: data,
-        _descricao: descricao,
-        _estatisticas: estatisticas.map((e) => ({ ...e })),
+        _descricao: descricao || null,
+        _estatisticas: estatisticas.map((e) => ({ ...e, gols: 0, assistencias: 0 })),
+        _gols_amarelo: Number(golsAmarelo),
+        _gols_cinza: Number(golsCinza),
+        _eventos: eventos.filter((e) => e.jogador_id).map((e) => ({
+          tipo: e.tipo,
+          jogador_id: e.jogador_id,
+          assistente_id: e.tipo === "gol" ? e.assistente_id : null,
+          tipo_cartao: e.tipo === "cartao" ? e.tipo_cartao : null,
+        })),
       });
       if (error) throw error;
       return id;
@@ -199,8 +225,16 @@ function Formulario({
       toast.error("Informe a data da partida.");
       return;
     }
+    if (!/^\d{1,4}$/.test(golsAmarelo) || !/^\d{1,4}$/.test(golsCinza)) {
+      toast.error("Informe um placar válido para Amarelo e Cinza.");
+      return;
+    }
     if (participantes.length === 0) {
       toast.error("Selecione ao menos um jogador participante.");
+      return;
+    }
+    if (eventos.some((e) => !e.jogador_id || (e.tipo === "cartao" && !e.tipo_cartao))) {
+      toast.error("Selecione o jogador de cada gol, ausência e cartão registrado.");
       return;
     }
     const novosErros = new Set<string>();
@@ -215,8 +249,8 @@ function Formulario({
       };
       return {
         jogador_id: j.id,
-        gols: ler("gols"),
-        assistencias: ler("assistencias"),
+        gols: 0,
+        assistencias: 0,
         faltas: ler("faltas"),
         km_percorridos: ler("km_percorridos"),
         gols_sofridos: ler("gols_sofridos"),
@@ -293,6 +327,74 @@ function Formulario({
             />
           </div>
         </div>
+
+        <section className="mt-5 rounded-xl border bg-card p-4 shadow-card">
+          <h2 className="mb-3 text-lg font-bold uppercase">Placar do confronto</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="grid gap-1.5 rounded-lg border-2 border-[#FFC928] bg-[#FFC928]/10 p-3 text-sm font-semibold">
+              <span className="text-black">AMARELO</span>
+              <Input type="number" min="0" max="9999" value={golsAmarelo} onChange={(e) => setGolsAmarelo(e.target.value)} className="h-14 bg-background text-center text-3xl font-bold" />
+            </label>
+            <label className="grid gap-1.5 rounded-lg border-2 border-[#A6A6A6] bg-[#A6A6A6]/10 p-3 text-sm font-semibold">
+              <span>CINZA</span>
+              <Input type="number" min="0" max="9999" value={golsCinza} onChange={(e) => setGolsCinza(e.target.value)} className="h-14 bg-background text-center text-3xl font-bold" />
+            </label>
+          </div>
+        </section>
+
+        <section className="mt-5 grid gap-4 rounded-xl border bg-card p-4 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold uppercase">Gols e assistências</h2>
+            <Button type="button" size="sm" onClick={() => adicionarEvento("gol")}>+ Adicionar gol</Button>
+          </div>
+          {eventos.map((evento, index) => evento.tipo === "gol" ? (
+            <div key={evento.id ?? index} className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_auto]">
+              <label className="grid gap-1 text-sm">Quem fez o gol?
+                <select className="h-10 rounded-md border bg-background px-3" value={evento.jogador_id} onChange={(e) => alterarEvento(index, { jogador_id: e.target.value })}>
+                  <option value="">Selecione o jogador</option>
+                  {jogadores.map((j) => <option key={j.id} value={j.id}>{j.nome}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-sm">Quem deu a assistência?
+                <select className="h-10 rounded-md border bg-background px-3" value={evento.assistente_id ?? ""} onChange={(e) => alterarEvento(index, { assistente_id: e.target.value || null })}>
+                  <option value="">Sem assistência</option>
+                  {jogadores.filter((j) => j.id !== evento.jogador_id).map((j) => <option key={j.id} value={j.id}>{j.nome}</option>)}
+                </select>
+              </label>
+              <Button type="button" variant="ghost" size="sm" onClick={() => removerEvento(index)}>Remover</Button>
+            </div>
+          ) : null)}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+            <h3 className="font-semibold">Ausências</h3>
+            <Button type="button" size="sm" variant="outline" onClick={() => adicionarEvento("ausencia")}>+ Registrar ausência</Button>
+          </div>
+          {eventos.map((evento, index) => evento.tipo === "ausencia" ? (
+            <div key={evento.id ?? index} className="flex flex-wrap items-center gap-2">
+              <select className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3" value={evento.jogador_id} onChange={(e) => alterarEvento(index, { jogador_id: e.target.value })}>
+                <option value="">Selecione o jogador ausente</option>
+                {jogadores.map((j) => <option key={j.id} value={j.id}>{j.nome}</option>)}
+              </select>
+              <Button type="button" variant="ghost" size="sm" onClick={() => removerEvento(index)}>Remover</Button>
+            </div>
+          ) : null)}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+            <h3 className="font-semibold">Cartões</h3>
+            <Button type="button" size="sm" variant="outline" onClick={() => adicionarEvento("cartao")}>+ Registrar cartão</Button>
+          </div>
+          {eventos.map((evento, index) => evento.tipo === "cartao" ? (
+            <div key={evento.id ?? index} className="grid gap-2 sm:grid-cols-[1fr_10rem_auto]">
+              <select className="h-10 rounded-md border bg-background px-3" value={evento.jogador_id} onChange={(e) => alterarEvento(index, { jogador_id: e.target.value })}>
+                <option value="">Selecione o jogador</option>
+                {jogadores.map((j) => <option key={j.id} value={j.id}>{j.nome}</option>)}
+              </select>
+              <select className="h-10 rounded-md border bg-background px-3" value={evento.tipo_cartao ?? "amarelo"} onChange={(e) => alterarEvento(index, { tipo_cartao: e.target.value as "amarelo" | "vermelho" })}>
+                <option value="amarelo">Amarelo</option>
+                <option value="vermelho">Vermelho</option>
+              </select>
+              <Button type="button" variant="ghost" size="sm" onClick={() => removerEvento(index)}>Remover</Button>
+            </div>
+          ) : null)}
+        </section>
 
         <div className="mb-3 mt-8 flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-3xl font-bold uppercase leading-none">
