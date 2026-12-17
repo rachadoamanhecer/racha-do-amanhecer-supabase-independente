@@ -72,14 +72,14 @@ function Partidas() {
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                   <div>
                     <span className="inline-flex rounded-md bg-[#FFC928] px-2 py-1 text-xs font-bold text-black">
-                      AMARELO
+                      TIME AMARELO
                     </span>
                     <p className="mt-2 text-3xl font-bold tabular-nums">{p.gols_amarelo}</p>
                   </div>
                   <span className="text-xs font-semibold text-muted-foreground">X</span>
                   <div className="text-right">
                     <span className="inline-flex rounded-md bg-[#A6A6A6] px-2 py-1 text-xs font-bold text-black">
-                      CINZA
+                      TIME CINZA
                     </span>
                     <p className="mt-2 text-3xl font-bold tabular-nums">{p.gols_cinza}</p>
                   </div>
