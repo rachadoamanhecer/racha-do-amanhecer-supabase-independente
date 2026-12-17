@@ -49,7 +49,7 @@ function Rankings() {
         <ol className="grid gap-2">{ordenar(campo).map((j, i) => (
           <li key={j.jogador_id} className="flex items-center justify-between gap-3 border-b pb-2 last:border-0">
             <span className="min-w-0 truncate">{i + 1}. {j.nome}</span>
-            <strong className="tabular-nums">{j[campo] ?? 0}</strong>
+            <span className="text-right"><strong className="tabular-nums">{j[campo] ?? 0}</strong>{campo === "cartoes" && <small className="block text-xs text-muted-foreground">{j.cartoes_amarelos ?? 0} amarelos · {j.cartoes_vermelhos ?? 0} vermelhos</small>}</span>
           </li>
         ))}</ol>}
     </section>
