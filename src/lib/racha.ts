@@ -39,6 +39,18 @@ export interface PartidaResumo {
   jogadores: number;
   gols: number;
   assistencias: number;
+  gols_amarelo: number;
+  gols_cinza: number;
+}
+
+export interface PartidaEvento {
+  id?: string;
+  tipo: "gol" | "ausencia" | "cartao";
+  jogador_id: string;
+  assistente_id: string | null;
+  tipo_cartao: "amarelo" | "vermelho" | null;
+  jogador_nome?: string;
+  assistente_nome?: string | null;
 }
 
 export interface Lancamento {
@@ -61,7 +73,10 @@ export interface PartidaDetalhe {
   id: string;
   data_partida: string;
   descricao: string | null;
+  gols_amarelo: number;
+  gols_cinza: number;
   lancamentos: LancamentoDetalhe[];
+  eventos: PartidaEvento[];
 }
 
 export interface HistoricoItem extends Lancamento {
