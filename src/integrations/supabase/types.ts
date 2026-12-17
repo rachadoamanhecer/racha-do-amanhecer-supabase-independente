@@ -369,6 +369,19 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      ranking_eventos_jogadores: {
+        Row: {
+          jogador_id: string | null
+          nome: string | null
+          gols_eventos: number | null
+          assistencias_eventos: number | null
+          ausencias: number | null
+          cartoes: number | null
+          cartoes_amarelos: number | null
+          cartoes_vermelhos: number | null
+        }
+        Relationships: []
+      }
       totais_jogadores: {
         Row: {
           apelido: string | null
