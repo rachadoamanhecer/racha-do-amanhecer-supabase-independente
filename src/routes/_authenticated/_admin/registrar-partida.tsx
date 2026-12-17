@@ -242,7 +242,7 @@ function Formulario({
       return;
     }
     const totalGolsInformados = eventos.filter((e) => e.tipo === "gol" && e.jogador_id).length;
-    if (totalGolsInformados !== Number(golsAmarelo) + Number(golsCinza)) {
+    if (totalGolsInformados !== Number(golsAmarelo) + Number(golsCinza) && (eventos.some((e) => e.tipo === "gol") || !partida)) {
       toast.error("A quantidade de gols identificados deve ser igual à soma do placar Amarelo x Cinza.");
       return;
     }
