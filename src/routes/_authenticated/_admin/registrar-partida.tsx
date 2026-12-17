@@ -104,7 +104,10 @@ function RegistrarPartida() {
   const { jogadores, partida } = Route.useLoaderData();
 
   // Jogadores ativos, mais quem ja esta lancado nesta partida (mesmo se hoje inativo).
-  const lancados = new Set(partida?.lancamentos.map((l) => l.jogador_id));
+  const lancados = new Set([
+    ...(partida?.lancamentos.map((l) => l.jogador_id) ?? []),
+    ...(partida?.eventos.flatMap((e) => [e.jogador_id, e.assistente_id].filter((id): id is string => !!id)) ?? []),
+  ]);
   const lista: JogadorLinha[] = jogadores
     .filter((j) => j.ativo || lancados.has(j.id))
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -235,6 +238,11 @@ function Formulario({
     }
     if (eventos.some((e) => !e.jogador_id || (e.tipo === "cartao" && !e.tipo_cartao))) {
       toast.error("Selecione o jogador de cada gol, ausência e cartão registrado.");
+      return;
+    }
+    const totalGolsInformados = eventos.filter((e) => e.tipo === "gol" && e.jogador_id).length;
+    if (totalGolsInformados !== Number(golsAmarelo) + Number(golsCinza)) {
+      toast.error("A quantidade de gols identificados deve ser igual à soma do placar Amarelo x Cinza.");
       return;
     }
     const novosErros = new Set<string>();
