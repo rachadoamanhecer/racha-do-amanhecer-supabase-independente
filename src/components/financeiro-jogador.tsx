@@ -39,10 +39,12 @@ export function FinanceiroJogador({ jogadorId }: { jogadorId: string }) {
   const { data } = useQuery(financeiroQuery(jogadorId, userId));
   const [anoEscolhido, setAnoEscolhido] = useState<number | null>(null);
   const [alvo, setAlvo] = useState<Parcela | null>(null);
+  const [dataEscolhida, setDataEscolhida] = useState("");
 
   const alterar = useMutation({
-    mutationFn: (p: Parcela) => definirParcela(p.id, !p.pago),
-    onSuccess: async (_d, p) => {
+    mutationFn: ({ parcela, data }: { parcela: Parcela; data: string }) =>
+      definirParcela(parcela.id, !parcela.pago, parcela.pago ? null : data),
+    onSuccess: async (_d, { parcela: p }) => {
       await queryClient.invalidateQueries({ queryKey: RACHA_KEY });
       toast.success(
         p.pago
@@ -139,7 +141,11 @@ export function FinanceiroJogador({ jogadorId }: { jogadorId: string }) {
                     type="button"
                     aria-label={descricao}
                     disabled={alterar.isPending}
-                    onClick={() => setAlvo(p)}
+                    onClick={() => {
+                      setAlvo(p);
+                      const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+                      setDataEscolhida(p.data_pagamento?.slice(0, 10) ?? hoje);
+                    }}
                     className={cn(
                       classes,
                       "cursor-pointer transition-shadow hover:ring-3 hover:ring-ring/40 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
@@ -183,14 +189,26 @@ export function FinanceiroJogador({ jogadorId }: { jogadorId: string }) {
                       ? ` Pagamento confirmado em ${dataPagamento(alvo.data_pagamento)}.`
                       : ""
                   }`
-                : `A parcela de ${alvo?.ano_referencia ?? ""} será marcada como paga, com a data de hoje.`}
+                : `A parcela de ${alvo?.ano_referencia ?? ""} será marcada como paga na data informada abaixo.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {alvo && !alvo.pago && (
+            <label className="grid gap-2 text-sm font-medium">
+              Data do pagamento
+              <input
+                type="date"
+                value={dataEscolhida}
+                onChange={(e) => setDataEscolhida(e.target.value)}
+                required
+                className="h-10 rounded-md border border-input bg-background px-3"
+              />
+            </label>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                if (alvo) alterar.mutate(alvo);
+                if (alvo) alterar.mutate({ parcela: alvo, data: dataEscolhida });
                 setAlvo(null);
               }}
             >
