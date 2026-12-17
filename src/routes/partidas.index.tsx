@@ -13,7 +13,10 @@ export const Route = createFileRoute("/partidas/")({
   head: () => ({
     meta: [
       { title: "Histórico de Partidas — Racha do Amanhecer" },
-      { name: "description", content: "Histórico unificado de partidas, placares e estatísticas." },
+      {
+        name: "description",
+        content: "Histórico unificado de partidas, placares e estatísticas.",
+      },
     ],
   }),
   component: Partidas,
@@ -27,7 +30,10 @@ function Partidas() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <PageHeader titulo="Histórico de Partidas" descricao="Cada jogo reúne data, placar, jogadores e ocorrências em um único registro.">
+      <PageHeader
+        titulo="Histórico de Partidas"
+        descricao="Cada jogo reúne data, placar, jogadores e ocorrências em um único registro."
+      >
         {isAdmin && (
           <Button asChild>
             <Link to="/registrar-partida">
@@ -58,24 +64,39 @@ function Partidas() {
                   </Button>
                 )}
               </div>
-              <Link to="/partidas/$id" params={{ id: p.id }} className="mt-3 block rounded-lg hover:opacity-80">
+              <Link
+                to="/partidas/$id"
+                params={{ id: p.id }}
+                className="mt-3 block rounded-lg hover:opacity-80"
+              >
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                   <div>
-                    <span className="inline-flex rounded-md bg-[#FFC928] px-2 py-1 text-xs font-bold text-black">AMARELO</span>
+                    <span className="inline-flex rounded-md bg-[#FFC928] px-2 py-1 text-xs font-bold text-black">
+                      AMARELO
+                    </span>
                     <p className="mt-2 text-3xl font-bold tabular-nums">{p.gols_amarelo}</p>
                   </div>
                   <span className="text-xs font-semibold text-muted-foreground">X</span>
                   <div className="text-right">
-                    <span className="inline-flex rounded-md bg-[#A6A6A6] px-2 py-1 text-xs font-bold text-black">CINZA</span>
+                    <span className="inline-flex rounded-md bg-[#A6A6A6] px-2 py-1 text-xs font-bold text-black">
+                      CINZA
+                    </span>
                     <p className="mt-2 text-3xl font-bold tabular-nums">{p.gols_cinza}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t pt-3 text-sm text-muted-foreground">
-                  <span>{p.descricao ?? "Partida semanal"} · {p.jogadores} jogadores · {p.gols} gols registrados</span>
+                  <span>
+                    {p.descricao ?? "Partida semanal"} · {p.jogadores} jogadores · {p.gols} gols
+                    registrados
+                  </span>
                   <ChevronRight className="size-4 shrink-0" />
                 </div>
                 <p className="mt-2 text-center text-sm font-semibold">
-                  {p.gols_amarelo === p.gols_cinza ? "Empate" : p.gols_amarelo > p.gols_cinza ? "Vitória do Amarelo" : "Vitória do Cinza"}
+                  {p.gols_amarelo === p.gols_cinza
+                    ? "Empate"
+                    : p.gols_amarelo > p.gols_cinza
+                      ? "Vitória do Amarelo"
+                      : "Vitória do Cinza"}
                 </p>
               </Link>
             </li>
