@@ -129,22 +129,26 @@ export async function fetchPartidas(): Promise<PartidaResumo[]> {
     jogadores: r.jogadores ?? 0,
     gols: r.gols ?? 0,
     assistencias: r.assistencias ?? 0,
+    gols_amarelo: r.gols_amarelo ?? 0,
+    gols_cinza: r.gols_cinza ?? 0,
   }));
 }
 
 export async function fetchPartida(id: string): Promise<PartidaDetalhe | null> {
   const supabase = publicClient();
-  const [partida, stats] = await Promise.all([
-    supabase.from("partidas").select("id, data_partida, descricao").eq("id", id).maybeSingle(),
+  const [partida, stats, eventosResult] = await Promise.all([
+    supabase.from("partidas").select("id, data_partida, descricao, gols_amarelo, gols_cinza").eq("id", id).maybeSingle(),
     supabaseAdmin
       .from("estatisticas_partida")
       .select(
         "jogador_id, gols, assistencias, faltas, km_percorridos, gols_sofridos, defesas_dificeis, jogadores(nome, posicao, ativo)",
       )
       .eq("partida_id", id),
+    supabaseAdmin.from("partida_eventos").select("id, tipo, jogador_id, assistente_id, tipo_cartao").eq("partida_id", id),
   ]);
   if (partida.error) throw new Error(partida.error.message);
   if (stats.error) throw new Error(stats.error.message);
+  if (eventosResult.error) throw new Error(eventosResult.error.message);
   if (!partida.data) return null;
   const lancamentos: LancamentoDetalhe[] = stats.data
     .map((s) => ({
@@ -160,7 +164,22 @@ export async function fetchPartida(id: string): Promise<PartidaDetalhe | null> {
       ativo: s.jogadores?.ativo ?? false,
     }))
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-  return { ...partida.data, lancamentos };
+  const ids = [...new Set((eventosResult.data ?? []).flatMap((e) => [e.jogador_id, e.assistente_id].filter(Boolean) as string[]))];
+  const nomesResult = ids.length
+    ? await supabaseAdmin.from("jogadores").select("id, nome").in("id", ids)
+    : { data: [], error: null };
+  if (nomesResult.error) throw new Error(nomesResult.error.message);
+  const nomes = new Map((nomesResult.data ?? []).map((j) => [j.id, j.nome]));
+  const eventos = (eventosResult.data ?? []).map((e) => ({
+    id: e.id,
+    tipo: e.tipo as "gol" | "ausencia" | "cartao",
+    jogador_id: e.jogador_id,
+    assistente_id: e.assistente_id,
+    tipo_cartao: e.tipo_cartao as "amarelo" | "vermelho" | null,
+    jogador_nome: nomes.get(e.jogador_id) ?? "Jogador",
+    assistente_nome: e.assistente_id ? nomes.get(e.assistente_id) ?? null : null,
+  }));
+  return { ...partida.data, lancamentos, eventos };
 }
 
 export async function fetchJogador(id: string): Promise<JogadorDetalhe | null> {
