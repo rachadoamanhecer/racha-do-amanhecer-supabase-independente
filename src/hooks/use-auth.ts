@@ -24,6 +24,13 @@ export const authQuery = queryOptions({
   staleTime: 5 * 60 * 1000,
 });
 
+/** Para onde vai quem acabou de entrar. O papel vem do banco, nunca do navegador. */
+export async function destinoAposEntrada(): Promise<"/admin" | "/meu-cadastro"> {
+  const { data: admin, error } = await supabase.rpc("registrar_acesso");
+  if (error) throw error;
+  return admin === true ? "/admin" : "/meu-cadastro";
+}
+
 /** Sessao atual para mostrar ou esconder controles; o banco confere a permissao em cada gravacao. */
 export function useAuth(): AuthState & { carregando: boolean } {
   const { data, isPending } = useQuery(authQuery);
