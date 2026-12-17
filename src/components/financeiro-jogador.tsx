@@ -158,6 +158,11 @@ export function FinanceiroJogador({ jogadorId }: { jogadorId: string }) {
                     {conteudo}
                   </div>
                 )}
+                {p.pago && p.data_pagamento && (
+                  <p className="mt-1 text-center text-[10px] leading-tight text-muted-foreground">
+                    {dataPagamento(p.data_pagamento)}
+                  </p>
+                )}
               </li>
             );
           })}
@@ -208,6 +213,10 @@ export function FinanceiroJogador({ jogadorId }: { jogadorId: string }) {
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
+                if (alvo && !alvo.pago && !dataEscolhida) {
+                  toast.error("Informe a data em que o pagamento foi realizado.");
+                  return;
+                }
                 if (alvo) alterar.mutate({ parcela: alvo, data: dataEscolhida });
                 setAlvo(null);
               }}
