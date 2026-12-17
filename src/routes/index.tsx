@@ -16,7 +16,6 @@ type Confronto = {
   data_partida: string;
   gols_amarelo: number;
   gols_cinza: number;
-  resultado: "VITORIA_AMARELO" | "VITORIA_CINZA" | "EMPATE";
 };
 
 export const Route = createFileRoute("/")({
@@ -50,8 +49,8 @@ function Dashboard() {
     queryKey: ["confrontos"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("confrontos")
-        .select("id, data_partida, gols_amarelo, gols_cinza, resultado");
+        .from("partidas")
+        .select("id, data_partida, gols_amarelo, gols_cinza");
       if (error) throw error;
       return data as Confronto[];
     },
@@ -61,8 +60,8 @@ function Dashboard() {
       total.partidas += 1;
       total.golsAmarelo += confronto.gols_amarelo;
       total.golsCinza += confronto.gols_cinza;
-      if (confronto.resultado === "VITORIA_AMARELO") total.vitoriasAmarelo += 1;
-      else if (confronto.resultado === "VITORIA_CINZA") total.vitoriasCinza += 1;
+      if (confronto.gols_amarelo > confronto.gols_cinza) total.vitoriasAmarelo += 1;
+      else if (confronto.gols_cinza > confronto.gols_amarelo) total.vitoriasCinza += 1;
       else total.empates += 1;
       return total;
     },
@@ -113,7 +112,7 @@ function Dashboard() {
                 <h2 className="text-2xl font-bold uppercase">Ranking de vitórias — Amarelo x Cinza</h2>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                Retrospecto acumulado de todos os confrontos registrados semanalmente.
+                Retrospecto acumulado de todas as partidas registradas.
               </p>
             </div>
             <Button asChild variant="outline" size="sm">
