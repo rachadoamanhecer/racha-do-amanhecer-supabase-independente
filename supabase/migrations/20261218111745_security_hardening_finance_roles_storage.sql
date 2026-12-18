@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role public.app_role)
 RETURNS boolean
 LANGUAGE sql
 STABLE
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = pg_catalog, public, auth
 AS $function$
   SELECT CASE
@@ -127,10 +127,10 @@ BEGIN
 END;
 $function$;
 
-REVOKE EXECUTE ON FUNCTION public.salvar_partida_completa(uuid,date,text,jsonb,integer,integer,jsonb) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.salvar_partida_completa(uuid,date,text,jsonb,integer,integer,jsonb) FROM anon;
 GRANT EXECUTE ON FUNCTION public.salvar_partida_completa(uuid,date,text,jsonb,integer,integer,jsonb) TO authenticated;
 
 UPDATE storage.buckets
 SET file_size_limit = 5242880,
-    allowed_mime_types = ARRAY['image/jpeg']::text[]
+    allowed_mime_types = ARRAY['image/jpeg','image/png','image/webp']::text[]
 WHERE id = 'fotos-jogadores';
