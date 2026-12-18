@@ -19,20 +19,26 @@ jobs:
           ref: ${{ github.event.pull_request.head.ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
-      - name: Add Cloudflare build dependencies and refresh lockfile
+      - name: Add Cloudflare CLI and refresh lockfile
         run: |
-          node -e "const p=require('./package.json'); process.exit(p.devDependencies?.['@cloudflare/vite-plugin'] && p.devDependencies?.wrangler ? 0 : 1)" || bun add --dev --exact @cloudflare/vite-plugin wrangler
+          node -e "const p=require('./package.json'); process.exit(p.devDependencies?.cf ? 0 : 1)" || bun add --dev --exact cf
+          node -e "const p=require('./package.json'); process.exit(p.devDependencies?.wrangler ? 0 : 1)" && bun remove wrangler || true
           bun install
           if ! git diff --quiet -- package.json bun.lock; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package.json bun.lock
-            git commit -m "chore: add Cloudflare deployment dependencies"
+            git commit -m "chore: switch Cloudflare deployment to cf CLI"
             git push origin "HEAD:${GITHUB_HEAD_REF}"
           fi
 
@@ -40,4 +46,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build for Cloudflare Workers
-        run: bun run build:cloudflare
+        run: npx cf build
+
+      - name: Validate deploy package without publishing
+        run: npx cf deploy --prebuilt --dry-run
