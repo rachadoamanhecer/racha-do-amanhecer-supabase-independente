@@ -46,7 +46,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build for Cloudflare Workers
-        run: npx cf build
+        run: CLOUDFLARE_WORKERS_BUILD=1 npx cf build
 
       - name: Validate deploy package without publishing
         run: npx cf deploy --prebuilt --dry-run
