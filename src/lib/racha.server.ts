@@ -116,7 +116,7 @@ export async function fetchResumo(): Promise<ResumoGeral> {
 }
 
 export async function fetchPartidas(): Promise<PartidaResumo[]> {
-  const { data, error } = await publicClient()
+  const { data, error } = await supabaseAdmin
     .from("resumo_partidas")
     .select("*")
     .order("data_partida", { ascending: false })
@@ -132,6 +132,15 @@ export async function fetchPartidas(): Promise<PartidaResumo[]> {
     gols_amarelo: r.gols_amarelo ?? 0,
     gols_cinza: r.gols_cinza ?? 0,
   }));
+}
+
+export async function fetchRankingEventos() {
+  const { data, error } = await supabaseAdmin
+    .from("ranking_eventos_jogadores")
+    .select("*")
+    .order("nome");
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 export async function fetchPartida(id: string): Promise<PartidaDetalhe | null> {

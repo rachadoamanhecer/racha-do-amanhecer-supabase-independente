@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RankingsGrid } from "@/components/rankings-grid";
 import { PageHeader, RouteError, RouteNotFound } from "@/components/route-states";
 import { resumoQuery } from "@/lib/racha-queries";
-import { supabase } from "@/integrations/supabase/client";
+import { getRankingEventos } from "@/lib/racha.functions";
 
 export const Route = createFileRoute("/rankings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(resumoQuery),
@@ -33,11 +33,7 @@ function Rankings() {
   const { data } = useSuspenseQuery(resumoQuery);
   const eventos = useQuery({
     queryKey: ["ranking-eventos"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("ranking_eventos_jogadores").select("*");
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => getRankingEventos(),
   });
   const ordenar = (campo: "gols_eventos" | "assistencias_eventos" | "ausencias" | "cartoes") =>
     [...(eventos.data ?? [])].filter((j) => (j[campo] ?? 0) > 0).sort((a, b) => (b[campo] ?? 0) - (a[campo] ?? 0) || (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR"));

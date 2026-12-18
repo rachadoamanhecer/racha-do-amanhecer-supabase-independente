@@ -17,7 +17,7 @@ export const authQuery = queryOptions({
     const { data } = await supabase.auth.getSession();
     const user = data.session?.user;
     if (!user) return SIGNED_OUT;
-    // Registra o perfil; a primeira conta a entrar vira administrador.
+    // Registra o perfil; somente a conta administrativa designada pode assumir o primeiro acesso administrativo.
     const { data: isAdmin } = await supabase.rpc("registrar_acesso");
     return { userId: user.id, email: user.email ?? "", isAdmin: isAdmin === true };
   },
