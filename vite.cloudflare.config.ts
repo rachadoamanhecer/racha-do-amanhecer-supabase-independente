@@ -5,11 +5,11 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
-// Dedicated Cloudflare build. The default vite.config.ts remains managed by
-// Lovable so the editor preview and the independent Cloudflare deployment stay separate.
+// Dedicated Cloudflare Vite configuration. The default Vite entrypoint selects
+// this only when CLOUDFLARE_WORKERS_BUILD=1; otherwise Lovable remains unchanged.
 export default defineConfig({
   plugins: [
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    cloudflare(),
     tanstackStart({
       server: { entry: "server" },
     }),
