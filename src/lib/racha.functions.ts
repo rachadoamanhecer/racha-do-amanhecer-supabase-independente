@@ -1,13 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { fetchJogador, fetchPartida, fetchPartidas, fetchResumo } from "./racha.server";
+import { fetchJogador, fetchPartida, fetchPartidas, fetchRankingEventos, fetchResumo } from "./racha.server";
 
 const idSchema = z.object({ id: z.string().uuid() });
 
 export const getResumo = createServerFn({ method: "GET" }).handler(async () => fetchResumo());
 
 export const getPartidas = createServerFn({ method: "GET" }).handler(async () => fetchPartidas());
+
+export const getRankingEventos = createServerFn({ method: "GET" }).handler(async () => fetchRankingEventos());
 
 export const getPartida = createServerFn({ method: "GET" })
   .inputValidator((d) => idSchema.parse(d))
