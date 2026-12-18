@@ -12,10 +12,10 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:cloudflare": "vite build --config vite.cloudflare.config.ts",
-    "preview:cloudflare": "vite preview --config vite.cloudflare.config.ts",
-    "deploy:cloudflare": "bun run build:cloudflare && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "build:cloudflare": "npx cf build",
+    "preview:cloudflare": "npx cf dev",
+    "deploy:cloudflare": "npx cf deploy",
+    "cf-typegen": "npx cf workers types"
   },
   "overrides": {
     "rolldown": "1.2.1",
