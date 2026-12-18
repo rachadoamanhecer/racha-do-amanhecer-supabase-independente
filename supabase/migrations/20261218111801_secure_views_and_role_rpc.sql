@@ -24,3 +24,8 @@ GRANT SELECT ON public.ranking_eventos_jogadores TO service_role;
 
 REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM anon;
 GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated, service_role;
+
+UPDATE storage.buckets
+SET file_size_limit = 5242880,
+    allowed_mime_types = ARRAY['image/jpeg']::text[]
+WHERE id = 'fotos-jogadores';
