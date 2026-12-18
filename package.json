@@ -12,9 +12,9 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:cloudflare": "npx cf build",
-    "preview:cloudflare": "npx cf dev",
-    "deploy:cloudflare": "npx cf deploy",
+    "build:cloudflare": "CLOUDFLARE_WORKERS_BUILD=1 npx cf build",
+    "preview:cloudflare": "CLOUDFLARE_WORKERS_BUILD=1 npx cf dev",
+    "deploy:cloudflare": "CLOUDFLARE_WORKERS_BUILD=1 npx cf deploy",
     "cf-typegen": "npx cf workers types"
   },
   "overrides": {
