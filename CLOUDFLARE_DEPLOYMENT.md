@@ -1,27 +1,31 @@
 # Publicação na Cloudflare Workers
 
-Este repositório mantém duas configurações separadas:
+Este repositório mantém configurações separadas:
 
 - `vite.config.ts`: configuração atual do Lovable, preservada para continuar usando o editor.
 - `vite.cloudflare.config.ts`: build independente para Cloudflare Workers.
+- `cloudflare.config.ts`: configuração do Worker para o Cloudflare CLI `cf`.
 
 ## Comandos
 
-- `bun run build:cloudflare`: gera o build para Cloudflare.
-- `bun run preview:cloudflare`: executa uma prévia local do build.
-- `bun run deploy:cloudflare`: compila e publica com Wrangler.
-- `bun run cf-typegen`: gera os tipos das configurações Cloudflare.
+- `npx cf build`: gera e valida o Build Output.
+- `npx cf dev`: executa a aplicação localmente no runtime Workers.
+- `npx cf deploy`: compila e publica o Worker.
+- `npx cf workers types`: gera os tipos do ambiente Cloudflare.
+
+O Cloudflare CLI `cf` deve ser executado com Node.js, não Bun. O Bun continua sendo usado para instalar as dependências do repositório.
 
 ## Workers Builds
 
-Ao conectar este repositório em Workers & Pages > Create application > GitHub, use:
+Depois de conectar o GitHub à Cloudflare e criar o Worker a partir deste repositório, configure:
 
 - Worker name: `racha-do-amanhecer`
 - Production branch: `main`
-- Build command: `bun run build:cloudflare`
-- Deploy command: `bunx wrangler deploy`
+- Build command: `npx cf build`
+- Deploy command: `npx cf deploy --prebuilt`
+- Preview command: `npx cf previews deploy`
 - Root directory: `/`
 
-O build requer que o aplicativo tenha as variáveis públicas de build presentes no arquivo de ambiente já usado pelo projeto: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` e as variáveis `VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_*` quando o recurso de mapas estiver habilitado. Não coloque chaves de serviço Supabase ou outras credenciais privadas em variáveis `VITE_*`.
+O build usa as variáveis públicas do aplicativo: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` e as variáveis `VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_*` quando o recurso de mapas estiver habilitado. Não coloque chaves de serviço Supabase ou outras credenciais privadas em variáveis `VITE_*`.
 
 A conexão GitHub e as variáveis de build/runtime devem ser configuradas no painel da Cloudflare. O deploy não substitui nem migra o banco Supabase.
