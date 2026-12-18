@@ -1,0 +1,52 @@
+name: Cloudflare build validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  cloudflare-build:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Add Cloudflare CLI and refresh lockfile
+        run: |
+          node -e "const p=require('./package.json'); process.exit(p.devDependencies?.cf ? 0 : 1)" || bun add --dev --exact cf
+          node -e "const p=require('./package.json'); process.exit(p.devDependencies?.wrangler ? 0 : 1)" && bun remove wrangler || true
+          bun install
+          if ! git diff --quiet -- package.json bun.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json bun.lock
+            git commit -m "chore: switch Cloudflare deployment to cf CLI"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build for Cloudflare Workers
+        run: CLOUDFLARE_WORKERS_BUILD=1 npx cf build
+
+      - name: Validate deploy package without publishing
+        run: npx cf deploy --prebuilt --dry-run
