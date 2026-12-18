@@ -16,9 +16,11 @@ dist-ssr
 .nitro
 *.local
 
-# Wrangler / Cloudflare
+# Cloudflare
+.cloudflare/
 .wrangler/
 .dev.vars*
+.env*
 
 # Editor directories and files
 .vscode/*
