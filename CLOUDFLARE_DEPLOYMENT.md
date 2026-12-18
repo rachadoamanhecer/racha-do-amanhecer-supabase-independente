@@ -8,9 +8,9 @@ Este repositório mantém configurações separadas:
 
 ## Comandos
 
-- `npx cf build`: gera e valida o Build Output.
-- `npx cf dev`: executa a aplicação localmente no runtime Workers.
-- `npx cf deploy`: compila e publica o Worker.
+- `CLOUDFLARE_WORKERS_BUILD=1 npx cf build`: gera e valida o Build Output.
+- `CLOUDFLARE_WORKERS_BUILD=1 npx cf dev`: executa a aplicação localmente no runtime Workers.
+- `CLOUDFLARE_WORKERS_BUILD=1 npx cf deploy`: compila e publica o Worker.
 - `npx cf workers types`: gera os tipos do ambiente Cloudflare.
 
 O Cloudflare CLI `cf` deve ser executado com Node.js, não Bun. O Bun continua sendo usado para instalar as dependências do repositório.
@@ -21,7 +21,7 @@ Depois de conectar o GitHub à Cloudflare e criar o Worker a partir deste reposi
 
 - Worker name: `racha-do-amanhecer`
 - Production branch: `main`
-- Build command: `npx cf build`
+- Build command: `CLOUDFLARE_WORKERS_BUILD=1 npx cf build`
 - Deploy command: `npx cf deploy --prebuilt`
 - Preview command: `npx cf previews deploy`
 - Root directory: `/`
