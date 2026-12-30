@@ -92,13 +92,12 @@ function Auth() {
         const { data, error } = await supabase.auth.signUp({
           email: emailLimpo,
           password: senha,
+          options: { emailRedirectTo: `${window.location.origin}/auth` },
         });
         if (error) throw error;
 
         if (!data.session) {
-          toast.error(
-            "O Supabase ainda está exigindo confirmação por e-mail. O administrador precisa desativar essa opção nas configurações de autenticação.",
-          );
+          setLinkEnviadoPara(emailLimpo);
           return;
         }
 
@@ -163,10 +162,20 @@ function Auth() {
       ) : linkEnviadoPara ? (
         <>
           <p className="mt-3 text-sm text-muted-foreground" role="status">
-            Se existir uma conta com o e-mail{" "}
-            <strong className="break-all text-foreground">{linkEnviadoPara}</strong>, enviamos um
-            link para cadastrar uma nova senha. Confira também a caixa de spam. O link vale por
-            tempo limitado e só pode ser usado uma vez.
+            {modoCadastro ? (
+              <>
+                Confira a caixa de entrada e o spam de{" "}
+                <strong className="break-all text-foreground">{linkEnviadoPara}</strong>.
+                Se receber a mensagem de confirmação, abra o link e depois entre com sua senha.
+              </>
+            ) : (
+              <>
+                Se existir uma conta com o e-mail{" "}
+                <strong className="break-all text-foreground">{linkEnviadoPara}</strong>, enviamos um
+                link para cadastrar uma nova senha. Confira também a caixa de spam. O link vale por
+                tempo limitado e só pode ser usado uma vez.
+              </>
+            )}
           </p>
           <Button className="mt-6 h-11 w-full" onClick={() => trocarModo("entrar")}>
             Voltar para Entrar
@@ -176,7 +185,7 @@ function Auth() {
         <>
           <p className="mt-3 text-sm text-muted-foreground">
             {modoCadastro
-              ? "Crie sua conta com e-mail e senha. Em seguida, você será direcionado ao cadastro de jogador."
+              ? "Crie sua conta com e-mail e senha, confirme seu e-mail e complete seu cadastro de jogador."
               : modo === "recuperar"
                 ? "Informe o e-mail da sua conta. Enviaremos um link para você cadastrar uma nova senha."
                 : "Entre com seu e-mail e senha para acessar seu cadastro de jogador."}
