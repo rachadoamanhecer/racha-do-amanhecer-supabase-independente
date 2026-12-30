@@ -1,31 +1,35 @@
-# Publicação na Cloudflare Workers
+# Publicação independente na Cloudflare Workers
 
-Este repositório mantém configurações separadas:
+O repositório usa o build Vite com o adaptador Cloudflare. O projeto Supabase existente é `suydunqzdmtagnsovyyy` (não criar nem restaurar outro banco para publicar).
 
-- `vite.config.ts`: configuração atual do Lovable, preservada para continuar usando o editor.
-- `vite.cloudflare.config.ts`: build independente para Cloudflare Workers.
-- `cloudflare.config.ts`: configuração do Worker para o Cloudflare CLI `cf`.
+- `vite.config.ts`: usa a configuração Cloudflare independente.
+- `vite.cloudflare.config.ts`: plugins Cloudflare, TanStack Start, React e Tailwind.
+- `cloudflare.config.ts`: configura o Worker e os bindings de runtime.
 
-## Comandos
+## Ambiente
 
-- `CLOUDFLARE_WORKERS_BUILD=1 npx cf build`: gera e valida o Build Output.
-- `CLOUDFLARE_WORKERS_BUILD=1 npx cf dev`: executa a aplicação localmente no runtime Workers.
-- `CLOUDFLARE_WORKERS_BUILD=1 npx cf deploy`: compila e publica o Worker.
-- `npx cf workers types`: gera os tipos do ambiente Cloudflare.
+A URL do projeto é https://suydunqzdmtagnsovyyy.supabase.co. O arquivo `.env` versionado contém apenas os valores públicos do projeto, necessários ao build Vite. Se houver variáveis de build no painel, elas devem apontar para o mesmo projeto. Nunca use chaves privilegiadas em variáveis `VITE_`.
 
-O Cloudflare CLI `cf` deve ser executado com Node.js, não Bun. O Bun continua sendo usado para instalar as dependências do repositório.
+O Worker declara `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` como bindings de texto. O valor de `SUPABASE_SERVICE_ROLE_KEY` deve ser configurado exclusivamente como secret de runtime no painel Cloudflare, usando uma chave privilegiada do projeto correto. Não coloque esse valor em Git, logs, variáveis de build ou chat.
+
+## Validação antes de publicar
+
+Use Node.js 22.18+ para o CLI cf e Bun para dependências.
+
+1. `bun install --frozen-lockfile`
+2. `bun run test`
+3. `CLOUDFLARE_WORKERS_BUILD=1 npx cf build`
+4. `npx cf deploy --prebuilt --dry-run`
+
+A validação não deve publicar, alterar o banco ou regravar dependências. Teste o preview e valide login, confirmação de e-mail, recuperação de senha, permissões, partidas e financeiro antes de mesclar a branch. No Supabase, mantenha Confirm email ativo e configure Site URL e URLs de redirecionamento com o endereço Cloudflare verificado (incluindo /auth e /reset-password).
 
 ## Workers Builds
 
-Depois de conectar o GitHub à Cloudflare e criar o Worker a partir deste repositório, configure:
+- Worker: `racha-do-amanhecer`
+- Branch de produção: `main`
+- Build: `CLOUDFLARE_WORKERS_BUILD=1 npx cf build`
+- Deploy (após aprovação): `npx cf deploy --prebuilt`
+- Preview: `npx cf previews deploy`
+- Root: `/`
 
-- Worker name: `racha-do-amanhecer`
-- Production branch: `main`
-- Build command: `CLOUDFLARE_WORKERS_BUILD=1 npx cf build`
-- Deploy command: `npx cf deploy --prebuilt`
-- Preview command: `npx cf previews deploy`
-- Root directory: `/`
-
-O build usa as variáveis públicas do aplicativo: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID` e as variáveis `VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_*` quando o recurso de mapas estiver habilitado. Não coloque chaves de serviço Supabase ou outras credenciais privadas em variáveis `VITE_*`.
-
-A conexão GitHub e as variáveis de build/runtime devem ser configuradas no painel da Cloudflare. O deploy não substitui nem migra o banco Supabase.
+O deploy não executa migrações ou reset do Supabase.
